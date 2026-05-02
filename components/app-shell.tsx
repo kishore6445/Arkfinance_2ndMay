@@ -355,7 +355,7 @@ export function AppShell({ children, activeNavItem = 'snapshot', pageTitle = "To
 
             {/* Right: Organization Switcher + User Menu */}
             <div className="flex items-center gap-4">
-              <OrganizationSwitcher onCreateNew={() => {}} />
+              <OrganizationSwitcher onCreateNew={() => {}} currentUserRole={currentUserRole as 'Owner' | 'Admin' | 'Accountant' | 'Viewer' | 'CFO' | null} />
 
               <div className="flex items-center gap-8">
                 <div className="flex flex-col items-end">
@@ -375,10 +375,6 @@ export function AppShell({ children, activeNavItem = 'snapshot', pageTitle = "To
                     <DropdownMenuItem>
                       <Settings size={16} className="mr-2" />
                       <span>Settings</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <UserSwitch size={16} className="mr-2" />
-                      <span>Switch Role</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} disabled={isSigningOut}>

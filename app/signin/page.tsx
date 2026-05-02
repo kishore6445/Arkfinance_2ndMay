@@ -38,6 +38,7 @@ export default function SigninPage() {
     setErrorMessage(null)
 
     try {
+      debugger;
       const supabase = getSupabaseClient()
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,

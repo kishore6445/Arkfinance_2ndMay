@@ -453,24 +453,6 @@ export function SnapshotScreen({ onNavigate }: SnapshotScreenProps) {
               </Button>
             </Card>
 
-            {/* Alert 4: Budget Alert */}
-            <Card className="p-6 border border-yellow-200 bg-yellow-50 hover:shadow-md transition-shadow cursor-pointer">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-2 bg-yellow-100 rounded-lg">
-                  <Zap className="w-5 h-5 text-yellow-600" />
-                </div>
-              </div>
-              <p className="font-semibold text-slate-900 mb-1">Budget Alert</p>
-              <p className="text-sm text-slate-600 mb-4">Marketing budget 85% used</p>
-              <Button 
-                size="sm" 
-                variant="outline" 
-                className="text-yellow-600 border-yellow-300 hover:bg-yellow-100 text-xs"
-                onClick={() => handleCardClick('budget-management')}
-              >
-                Review →
-              </Button>
-            </Card>
           </div>
         </div>
 

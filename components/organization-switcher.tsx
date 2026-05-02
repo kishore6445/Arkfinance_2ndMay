@@ -8,13 +8,26 @@ import { Building2, ChevronDown, Plus } from 'lucide-react';
 
 interface OrganizationSwitcherProps {
   onCreateNew: () => void;
+  currentUserRole?: 'Owner' | 'Admin' | 'Accountant' | 'Viewer' | 'CFO' | null;
 }
 
-export function OrganizationSwitcher({ onCreateNew }: OrganizationSwitcherProps) {
+export function OrganizationSwitcher({ onCreateNew, currentUserRole }: OrganizationSwitcherProps) {
   const { organizations, currentOrganization, switchOrganization } = useOrganization();
   const [isOpen, setIsOpen] = useState(false);
+  const isAccountant = currentUserRole === 'Accountant';
+  const visibleOrganizations = isAccountant
+    ? organizations.filter((org) => org.id === currentOrganization?.id)
+    : organizations;
 
-  if (!organizations.length) {
+  if (!visibleOrganizations.length) {
+    if (isAccountant) {
+      return (
+        <div className="px-3 py-2 bg-muted rounded-lg text-sm text-foreground">
+          {currentOrganization?.name ?? 'No organization assigned'}
+        </div>
+      );
+    }
+
     return (
       <div className="flex items-center gap-2">
         <Button onClick={onCreateNew} size="sm" className="gap-2">
@@ -41,7 +54,7 @@ export function OrganizationSwitcher({ onCreateNew }: OrganizationSwitcherProps)
           <div className="p-4 space-y-3 max-h-96 overflow-y-auto">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Organizations</p>
 
-            {organizations.map((org) => (
+            {visibleOrganizations.map((org) => (
               <button
                 key={org.id}
                 onClick={() => {
@@ -67,20 +80,22 @@ export function OrganizationSwitcher({ onCreateNew }: OrganizationSwitcherProps)
               </button>
             ))}
 
-            <div className="border-t border-border pt-3">
-              <Button
-                onClick={() => {
-                  setIsOpen(false);
-                  onCreateNew();
-                }}
-                variant="outline"
-                size="sm"
-                className="w-full gap-2"
-              >
-                <Plus size={16} />
-                Create New Organization
-              </Button>
-            </div>
+            {!isAccountant && (
+              <div className="border-t border-border pt-3">
+                <Button
+                  onClick={() => {
+                    setIsOpen(false);
+                    onCreateNew();
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="w-full gap-2"
+                >
+                  <Plus size={16} />
+                  Create New Organization
+                </Button>
+              </div>
+            )}
           </div>
         </Card>
       )}

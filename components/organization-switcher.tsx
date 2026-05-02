@@ -1,29 +1,37 @@
 'use client';
 
-import { useState } from 'react';
 import { useOrganization } from '@/context/organization-context';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Building2, ChevronDown, Plus } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
 
 interface OrganizationSwitcherProps {
   onCreateNew: () => void;
   currentUserRole?: 'Owner' | 'Admin' | 'Accountant' | 'Viewer' | 'CFO' | null;
 }
 
-export function OrganizationSwitcher({ onCreateNew, currentUserRole }: OrganizationSwitcherProps) {
-  const { organizations, currentOrganization, switchOrganization } = useOrganization();
-  const [isOpen, setIsOpen] = useState(false);
-  const isAccountant = currentUserRole === 'Accountant';
-  const visibleOrganizations = isAccountant
-    ? organizations.filter((org) => org.id === currentOrganization?.id)
-    : organizations;
+export function OrganizationSwitcher({
+  onCreateNew,
+  currentUserRole,
+}: OrganizationSwitcherProps) {
+  const { currentOrganization } = useOrganization();
 
-  if (!visibleOrganizations.length) {
+  const isAccountant = currentUserRole === 'Accountant';
+
+  // ✅ LOADING STATE
+  if (!currentOrganization) {
+    return (
+      <div className="px-3 py-2 bg-muted rounded-lg text-sm text-foreground">
+        Loading organization...
+      </div>
+    );
+  }
+
+  // ✅ IF NO ORG (edge case)
+  if (!currentOrganization?.id) {
     if (isAccountant) {
       return (
         <div className="px-3 py-2 bg-muted rounded-lg text-sm text-foreground">
-          {currentOrganization?.name ?? 'No organization assigned'}
+          No organization assigned
         </div>
       );
     }
@@ -38,67 +46,19 @@ export function OrganizationSwitcher({ onCreateNew, currentUserRole }: Organizat
     );
   }
 
+  // ✅ MAIN UI (single org display)
   return (
-    <div className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg hover:bg-muted/80 transition-colors"
-      >
-        <Building2 size={18} />
-        <span className="font-medium text-sm truncate max-w-xs">{currentOrganization?.name}</span>
-        <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
+    <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg">
+      <Building2 size={18} />
 
-      {isOpen && (
-        <Card className="absolute top-full right-0 mt-2 w-80 shadow-lg z-50">
-          <div className="p-4 space-y-3 max-h-96 overflow-y-auto">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Organizations</p>
-
-            {visibleOrganizations.map((org) => (
-              <button
-                key={org.id}
-                onClick={() => {
-                  switchOrganization(org.id);
-                  setIsOpen(false);
-                }}
-                className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
-                  currentOrganization?.id === org.id
-                    ? 'border-blue-500 bg-blue-50'
-                    : 'border-border hover:border-blue-300 hover:bg-blue-50/50'
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="font-semibold text-sm">{org.name}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{org.type}</p>
-                    <p className="text-xs text-muted-foreground">{org.email}</p>
-                  </div>
-                  {currentOrganization?.id === org.id && (
-                    <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  )}
-                </div>
-              </button>
-            ))}
-
-            {!isAccountant && (
-              <div className="border-t border-border pt-3">
-                <Button
-                  onClick={() => {
-                    setIsOpen(false);
-                    onCreateNew();
-                  }}
-                  variant="outline"
-                  size="sm"
-                  className="w-full gap-2"
-                >
-                  <Plus size={16} />
-                  Create New Organization
-                </Button>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
+      <div className="flex flex-col">
+        <span className="font-medium text-sm">
+          {currentOrganization.name}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {currentOrganization.email}
+        </span>
+      </div>
     </div>
   );
 }
